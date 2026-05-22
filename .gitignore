@@ -1,0 +1,21 @@
+.vercel
+node_modules/
+dist/
+.expo/
+*.log
+.DS_Store
+
+# Backend ignores
+backend/node_modules/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/prisma/chat.db
+backend/prisma/chat.db-journal
+backend/prisma/chat.db-wal
+backend/prisma/chat.db-shm
+
+# Frontend ignores
+frontend/node_modules/
+frontend/dist/
+frontend/.expo/
+frontend/web-build/

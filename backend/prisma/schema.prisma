@@ -1,0 +1,64 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./chat.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String         @id @default(uuid())
+  username     String         @unique
+  passwordHash String
+  avatarUrl    String?
+  createdAt    DateTime       @default(now())
+  messages     Message[]      @relation("SentMessages")
+  memberships  RoomMember[]
+  statuses     MessageStatus[]
+}
+
+model Room {
+  id        String       @id @default(uuid())
+  name      String?      // Null for 1-on-1 chats
+  isGroup   Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  messages  Message[]
+  members   RoomMember[]
+}
+
+model RoomMember {
+  id       String   @id @default(uuid())
+  roomId   String
+  userId   String
+  joinedAt DateTime @default(now())
+  room     Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+}
+
+model Message {
+  id        String          @id @default(uuid())
+  roomId    String
+  senderId  String
+  content   String          // Text content or caption
+  type      String          // "TEXT", "IMAGE", "FILE"
+  fileUrl   String?         // URL for uploaded media
+  createdAt DateTime        @default(now())
+  room      Room            @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender    User            @relation(fields: [senderId], references: [id], onDelete: Cascade, name: "SentMessages")
+  statuses  MessageStatus[]
+}
+
+model MessageStatus {
+  id        String   @id @default(uuid())
+  messageId String
+  userId    String   // Recipient userId
+  status    String   // "SENT", "DELIVERED", "READ"
+  updatedAt DateTime @updatedAt
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+}
